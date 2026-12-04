@@ -1,29 +1,58 @@
 import type { RequestHandler} from "express";
 import type { ApiResponse } from "../types/api.types.js";
 import AppError from "../errors/AppError.js";
-import bcrypt from "bcrypt";
 
 const registerUser: RequestHandler<unknown, ApiResponse> = async (req, res) => {
-  const email = req.body?.email;
+  const rawUsername = req.body?.username;
+  const rawEmail = req.body?.email;
   const password = req.body?.password;
-  if(!email || !password){
-      throw new AppError("Email or Password cannot be empty", 400, "EMAIL_OR_PASSWORD_EMPTY");
+
+  if(typeof rawUsername !== "string"){
+    throw new AppError("Username must be a string", 400, "INVALID_USERNAME_TYPE");
   }
-  
+  const username = rawUsername.trim();
+  if(!username){
+    throw new AppError("Username Cannot be empty", 400, "USERNAME_EMPTY");
+  }
+  if(username.length < 3 || username.length > 20){
+    throw new AppError("Username must be between 3 and 20 characters", 400, "INVALID_USERNAME_LENGTH");
+  }
+  if (!/^[a-z][a-z0-9_]*$/.test(username)) {
+    throw new AppError(
+      "Username must start with a lowercase letter and contain only lowercase letters, numbers, or underscores",
+      400,
+      "INVALID_USERNAME_FORMAT"
+    );
+  }
+
+  if(typeof rawEmail !== "string"){
+    throw new AppError("Email must be a string", 400, "INVALID_EMAIL_TYPE");
+  }
+  const email = rawEmail.trim().toLowerCase();
+  if(!email){
+    throw new AppError("Email cannot be empty", 400, "EMAIL_EMPTY");
+  }
+  if(email.length < 5 || email.length > 254){
+    throw new AppError("Email must be between 5 and 254 characters", 400, "INVALID_EMAIL_LENGTH");
+  }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
     throw new AppError("Invalid email format", 400, "INVALID_EMAIL_FORMAT");
   }
 
+  if(typeof password !== "string"){
+    throw new AppError("Password must be a string", 400, "INVALID_PASSWORD_TYPE");
+  }
+  if(!password){
+    throw new AppError("Password cannot be empty", 400, "PASSWORD_EMPTY");
+  }
   if(password.length < 6 || password.length > 72){
     throw new AppError("Password must be between 6 and 72 characters", 400, "INVALID_PASSWORD_LENGTH");
   }
 
-  const hashedPassword = await bcrypt.hash(password, 10); 
-
   return res.status(200).json({
     success: true,
     data: undefined,
-    message: "Registerd User Successfully"
+    message: "User registered successfully"
   })
 }
 
