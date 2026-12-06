@@ -1,8 +1,16 @@
 import type { RequestHandler} from "express";
 import type { ApiResponse } from "../types/api.types.js";
 import AppError from "../errors/AppError.js";
+import bcrypt from "bcrypt";
+import User from "../models/user.model.js";
 
-const registerUser: RequestHandler<unknown, ApiResponse> = async (req, res) => {
+interface RegisterUserResponseBody {
+    id: string;
+    username: string;
+    email: string;
+}
+
+const registerUser: RequestHandler<unknown, ApiResponse<RegisterUserResponseBody>> = async (req, res) => {
   const rawUsername = req.body?.username;
   const rawEmail = req.body?.email;
   const password = req.body?.password;
@@ -45,13 +53,25 @@ const registerUser: RequestHandler<unknown, ApiResponse> = async (req, res) => {
   if(!password){
     throw new AppError("Password cannot be empty", 400, "PASSWORD_EMPTY");
   }
-  if(password.length < 6 || password.length > 72){
-    throw new AppError("Password must be between 6 and 72 characters", 400, "INVALID_PASSWORD_LENGTH");
+  if(password.length < 8 || password.length > 72){
+    throw new AppError("Password must be between 8 and 72 characters", 400, "INVALID_PASSWORD_LENGTH");
   }
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  const newUser = await User.create({
+    username,
+    email,
+    password: hashedPassword
+  })
 
   return res.status(200).json({
     success: true,
-    data: undefined,
+    data: {
+        id:  newUser._id.toString(),
+        username: newUser.username ,
+        email: newUser.email,
+    },
     message: "User registered successfully"
   })
 }
