@@ -10,10 +10,14 @@ interface RegisterUserResponseBody {
     email: string;
 }
 
-const registerUser: RequestHandler<unknown, ApiResponse<RegisterUserResponseBody>> = async (req, res) => {
-  const rawUsername = req.body?.username;
-  const rawEmail = req.body?.email;
-  const password = req.body?.password;
+const registerUser: RequestHandler<unknown, ApiResponse<RegisterUserResponseBody>, unknown> = async (req, res) => {
+  console.log(req.body, typeof req.body);
+  if(typeof req.body !== "object" || req.body === null || Array.isArray(req.body)){
+      throw new AppError("Request body must be a JSON object", 400, "INVALID_BODY");
+  }
+  const rawUsername = "username" in req.body ? req.body.username : undefined;
+  const rawEmail = "email" in req.body ? req.body.email : undefined;
+  const password = "password" in req.body ? req.body.password : undefined;
 
   if(typeof rawUsername !== "string"){
     throw new AppError("Username must be a string", 400, "INVALID_USERNAME_TYPE");
