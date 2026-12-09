@@ -4,14 +4,13 @@ import AppError from "../errors/AppError.js";
 import bcrypt from "bcrypt";
 import User from "../models/user.model.js";
 
-interface RegisterUserResponseBody {
+interface AuthUserResponseBody {
     id: string;
     username: string;
     email: string;
 }
 
-const registerUser: RequestHandler<unknown, ApiResponse<RegisterUserResponseBody>, unknown> = async (req, res) => {
-  console.log(req.body, typeof req.body);
+const registerUser: RequestHandler<unknown, ApiResponse<AuthUserResponseBody>, unknown> = async (req, res) => {
   if(typeof req.body !== "object" || req.body === null || Array.isArray(req.body)){
       throw new AppError("Request body must be a JSON object", 400, "INVALID_BODY");
   }
@@ -80,6 +79,55 @@ const registerUser: RequestHandler<unknown, ApiResponse<RegisterUserResponseBody
   })
 }
 
+const loginUser: RequestHandler<unknown, ApiResponse<AuthUserResponseBody>, unknown> = async (req, res) => {
+  if(typeof req.body !== "object" || req.body === null || Array.isArray(req.body)){
+    throw new AppError("Request body must be a JSON object", 400, "INVALID_BODY");
+  }
+
+  const rawUsername = "username" in req.body ? req.body.username : undefined;
+  const rawEmail = "email" in req.body ? req.body.email : undefined;
+  const password = "password" in req.body ? req.body.password : undefined;
+
+  const rawIdentifier = rawUsername ?? rawEmail;
+
+  if(typeof rawIdentifier !== "string"){
+    throw new AppError("Username or Email is required", 400, "MISSING_IDENTIFIER");
+  }
+
+  const identifier = rawIdentifier.trim().toLowerCase();
+  if(!identifier || identifier.length > 254){
+    throw new AppError("Invalid username or email", 400, "INVALID_IDENTIFIER");
+  }
+
+  if(typeof password !== "string" || !password || password.length > 72){
+    throw new AppError("Invalid Credentials", 400, "INVALID_CREDENTIALS");
+  }
+
+  const user = await User.findOne(identifier.includes("@") ? {email: identifier} : {username: identifier}).select("+password");
+
+  if(user === null){
+      throw new AppError("User not found", 400, "INVALID_USER");
+  }
+
+  const isPassword = await bcrypt.compare(password, user.password);
+
+  if(!isPassword){
+      throw new AppError("Invalid Credentials", 400, "INVALID_CREDENTIALS");
+  }
+
+  return res.status(200).json({
+      success: true,
+      data: {
+          id : user?._id.toString(),
+          email: user.email,
+          username: user.username,
+      },
+      message: "User Logged in successfully",
+  })
+
+}
+
 export {
-  registerUser
+  registerUser,
+  loginUser
 }

@@ -31,6 +31,7 @@ const userSchema = new mongoose.Schema({
     required: true,
     minlength: [8, "Password must be at least 8 characters"],
     maxlength: [72, "Password cannot exceed 72 characters"],
+    select: false,
   }
 });
 
