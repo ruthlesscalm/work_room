@@ -3,16 +3,19 @@ import type { ApiResponse } from "../types/api.types.js";
 import AppError from "../errors/AppError.js";
 import bcrypt from "bcrypt";
 import User from "../models/user.model.js";
+import jwt from "jsonwebtoken";
+import type { JwtPayload } from "jsonwebtoken";
+import cfg from "../config/config.js";
 
 interface AuthUserResponseBody {
-    id: string;
-    username: string;
-    email: string;
+  id: string;
+  username: string;
+  email: string;
 }
 
 const registerUser: RequestHandler<unknown, ApiResponse<AuthUserResponseBody>, unknown> = async (req, res) => {
   if(typeof req.body !== "object" || req.body === null || Array.isArray(req.body)){
-      throw new AppError("Request body must be a JSON object", 400, "INVALID_BODY");
+    throw new AppError("Request body must be a JSON object", 400, "INVALID_BODY");
   }
   const rawUsername = "username" in req.body ? req.body.username : undefined;
   const rawEmail = "email" in req.body ? req.body.email : undefined;
@@ -71,9 +74,9 @@ const registerUser: RequestHandler<unknown, ApiResponse<AuthUserResponseBody>, u
   return res.status(200).json({
     success: true,
     data: {
-        id:  newUser._id.toString(),
-        username: newUser.username ,
-        email: newUser.email,
+      id:  newUser._id.toString(),
+      username: newUser.username ,
+      email: newUser.email,
     },
     message: "User registered successfully"
   })
@@ -106,23 +109,43 @@ const loginUser: RequestHandler<unknown, ApiResponse<AuthUserResponseBody>, unkn
   const user = await User.findOne(identifier.includes("@") ? {email: identifier} : {username: identifier}).select("+password");
 
   if(user === null){
-      throw new AppError("User not found", 400, "INVALID_USER");
+    throw new AppError("Invalid Credentials", 400, "INVALID_CREDENTIALS");
   }
 
   const isPassword = await bcrypt.compare(password, user.password);
 
   if(!isPassword){
-      throw new AppError("Invalid Credentials", 400, "INVALID_CREDENTIALS");
+    throw new AppError("Invalid Credentials", 400, "INVALID_CREDENTIALS");
   }
 
+  const accessToken = jwt.sign(
+    {
+      sub: user?._id.toString(),
+    },
+    cfg.accessTokenSecret,
+    {
+      expiresIn: "15m",
+    }
+  ); 
+
+  const refreshToken = jwt.sign(
+    {
+      sub: user?._id.toString(),
+    },
+    cfg.refreshTokenSecret,
+    {
+      expiresIn: "7d",
+    }
+  )
+
   return res.status(200).json({
-      success: true,
-      data: {
-          id : user?._id.toString(),
-          email: user.email,
-          username: user.username,
-      },
-      message: "User Logged in successfully",
+    success: true,
+    data: {
+      id : user?._id.toString(),
+      email: user.email,
+      username: user.username,
+    },
+    message: "User Logged in successfully",
   })
 
 }
