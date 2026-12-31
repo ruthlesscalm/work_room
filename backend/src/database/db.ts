@@ -1,12 +1,21 @@
-import mongoose from 'mongoose';
+import {Pool} from "pg";
 import cfg from '../config/config.js';
+
+const pool = new Pool({
+    connectionString: cfg.dataBaseUrl,
+})
+
+pool.on('error', (err) => {
+    console.error('Unexpected error on idle client', err);
+    process.exit(-1);
+})
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(cfg.mongoUri);
-    console.log('MongoDB connected successfully');
+    await pool.query('SELECT 1');
+    console.log('Database connected successfully');
   } catch (error) {
-    console.error(`Error: ${error}`);
+    console.error(`DB Error: ${error}`);
     process.exit(1);
   }
 }
