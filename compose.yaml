@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: work_room_postgres
+    restart: unless-stopped
+    
+    ports:
+      - "127.0.0.1:5440:5432"
+
+    env_file:
+      - ./backend/.env
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+volumes:
+  postgres_data:
+    name: work_room_postgres_data
