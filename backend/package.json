@@ -7,7 +7,8 @@
     "dev": "tsx watch src/server.js",
     "build": "tsc",
     "start": "node dist/server.js",
-    "migrate:create": "node ./scripts/create_migration_files.js"
+    "migrate:create": "node scripts/create_migration_files.js",
+    "migrate:run": "tsx src/scripts/migrate.ts"
   },
   "keywords": [],
   "author": "",
