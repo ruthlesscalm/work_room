@@ -1,6 +1,7 @@
-import path from "node:path"
+import path from "node:path";
 import pool from "../database/db.js";
-import fs from "node:fs/promises"
+import fs from "node:fs/promises";
+import logger from "../lib/logger.js";
 
 const migration_dirname = path.join(import.meta.dirname, "../", "migrations");
 
@@ -12,7 +13,7 @@ CREATE TABLE IF NOT EXISTS app.migrations (
     name TEXT NOT NULL UNIQUE,
     applied_at TIMESTAMPTZ NOT NULL DEFAULT current_timestamp
 );
-`
+`;
 
 async function migrate(): Promise<void> {
   const files = (await fs.readdir(migration_dirname))
@@ -45,16 +46,15 @@ async function migrate(): Promise<void> {
       ]);
       await client.query("COMMIT");
       inTransaction = false;
-
-      console.log(`Applied ${file}`);
+      logger.info(`Applied ${file}`);
     }
   } catch (err) {
     if (inTransaction) {
       try {
         await client.query("ROLLBACK");
-        console.log("Rollback was Successful");
+        logger.info("Rollback was Successful");
       } catch (rollbackErr) {
-        console.error("Rollback failed:", rollbackErr);
+        logger.error({ rollbackErr }, "Rollback failed");
       }
     }
     throw err;
@@ -65,6 +65,6 @@ async function migrate(): Promise<void> {
 }
 
 migrate().catch((err) => {
-  console.error("Migration failed: ", err);
+  logger.error({ err }, "Migration failed");
   process.exit(1);
-})
+});
