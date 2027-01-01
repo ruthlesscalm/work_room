@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler } from "express";
 import AppError from "../errors/AppError.js";
 import type { ApiResponse } from "../types/api.types.js";
+import logger from "../lib/logger.js";
 
 const errorMiddleware: ErrorRequestHandler<unknown, ApiResponse> = (
   err: unknown,
@@ -63,7 +64,7 @@ const errorMiddleware: ErrorRequestHandler<unknown, ApiResponse> = (
     });
   }
 
-  console.error(err);
+  logger.error({ err }, "Unhandled Error");
   return res.status(500).json({
     success: false,
     error: "Internal Server Error",
