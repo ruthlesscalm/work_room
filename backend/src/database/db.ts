@@ -1,23 +1,23 @@
-import {Pool} from "pg";
-import cfg from '../config/config.js';
+import { Pool } from "pg";
+import cfg from "../config/config.js";
 
 const pool = new Pool({
-    connectionString: cfg.dataBaseUrl,
-})
+  connectionString: cfg.dataBaseUrl,
+});
 
-pool.on('error', (err) => {
-    console.error('Unexpected error on idle client', err);
-    process.exit(-1);
-})
+pool.on("error", (err) => {
+  console.error("Unexpected error on idle client", err);
+  process.exit(-1);
+});
 
-const connectDB = async () => {
+export const connectDB = async () => {
   try {
-    await pool.query('SELECT 1');
-    console.log('Database connected successfully');
+    await pool.query("SELECT 1");
+    console.log("Database connected successfully");
   } catch (error) {
     console.error(`DB Error: ${error}`);
     process.exit(1);
   }
-}
+};
 
-export default connectDB;
+export default pool;
