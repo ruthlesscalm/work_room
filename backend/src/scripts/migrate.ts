@@ -46,15 +46,18 @@ async function migrate(): Promise<void> {
       ]);
       await client.query("COMMIT");
       inTransaction = false;
-
       logger.info(`Applied ${file}`);
     }
   } catch (err) {
-    try {
-      await client.query("ROLLBACK");
-    } catch (rollbackErr) {
-      logger.error({ rollbackErr }, "Rollback failed");
+    if (inTransaction) {
+      try {
+        await client.query("ROLLBACK");
+        logger.info("Rollback was Successful");
+      } catch (rollbackErr) {
+        logger.error({ rollbackErr }, "Rollback failed");
+      }
     }
+    throw err;
   } finally {
     client.release();
     await pool.end();
