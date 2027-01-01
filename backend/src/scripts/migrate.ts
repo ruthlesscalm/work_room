@@ -1,5 +1,5 @@
 import path from "node:path";
-import pool from "../database/db.js";
+import pool from "../lib/db.js";
 import fs from "node:fs/promises";
 import logger from "../lib/logger.js";
 

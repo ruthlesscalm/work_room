@@ -5,7 +5,7 @@ const logLevels = ["fatal", "error", "warn", "info", "debug", "trace"] as const;
 
 type LogLevel = (typeof logLevels)[number];
 
-interface Config {
+interface Env {
   port: number;
   nodeEnv: "development" | "production";
   isProduction: boolean;
@@ -62,7 +62,7 @@ if (!refreshTokenSecret) {
   throw new Error("JWT Refresh Secret cannot be empty");
 }
 
-const cfg = {
+const env = {
   port: port,
   nodeEnv: nodeEnv,
   isProduction: nodeEnv === "production",
@@ -70,6 +70,6 @@ const cfg = {
   dataBaseUrl: dataBaseUrl,
   accessTokenSecret: accessTokenSecret,
   refreshTokenSecret: refreshTokenSecret,
-} as const satisfies Config;
+} as const satisfies Env;
 
-export default cfg;
+export default env;

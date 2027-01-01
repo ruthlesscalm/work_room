@@ -1,9 +1,9 @@
 import { Pool } from "pg";
-import cfg from "../config/config.js";
+import env from "../config/env.js";
 import logger from "../lib/logger.js";
 
 const pool = new Pool({
-  connectionString: cfg.dataBaseUrl,
+  connectionString: env.dataBaseUrl,
 });
 
 pool.on("error", (err) => {

@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import User from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
-import cfg from "../config/config.js";
+import env from "../config/env.js";
 
 interface AuthUserResponseBody {
   id: string;
@@ -172,7 +172,7 @@ const loginUser: RequestHandler<
     {
       sub: user?._id.toString(),
     },
-    cfg.accessTokenSecret,
+    env.accessTokenSecret,
     {
       expiresIn: "15m",
     },
@@ -182,7 +182,7 @@ const loginUser: RequestHandler<
     {
       sub: user?._id.toString(),
     },
-    cfg.refreshTokenSecret,
+    env.refreshTokenSecret,
     {
       expiresIn: "7d",
     },

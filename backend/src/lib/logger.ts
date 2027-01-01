@@ -1,9 +1,9 @@
 import pino from "pino";
-import cfg from "../config/config.js";
+import env from "../config/env.js";
 
 const logger = pino({
-  level: cfg.logLevel,
-  ...(!cfg.isProduction && {
+  level: env.logLevel,
+  ...(!env.isProduction && {
     transport: {
       target: "pino-pretty",
       options: {
